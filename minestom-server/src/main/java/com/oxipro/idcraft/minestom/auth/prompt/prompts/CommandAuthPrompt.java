@@ -13,6 +13,7 @@ import net.kyori.adventure.text.Component;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.builder.Command;
 import net.minestom.server.command.builder.arguments.ArgumentString;
+import net.minestom.server.command.builder.arguments.ArgumentStringArray;
 import net.minestom.server.command.builder.arguments.ArgumentWord;
 import net.minestom.server.command.builder.suggestion.SuggestionEntry;
 import net.minestom.server.entity.Player;
@@ -110,7 +111,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
         Command register = new Command("register");
         ArgumentString pass = new ArgumentString("password");
         ArgumentString confirm = new ArgumentString("confirm");
-        ArgumentString email = new ArgumentString("email");
+        ArgumentStringArray email = new ArgumentStringArray("email");
         email.setSuggestionCallback((sender, context, suggestion) -> {
             String example = example(sender instanceof Player p ? p : null, LanguagePaths.COMMAND_EMAIL_EXAMPLE, "example@email.com");
             suggestion.addEntry(new SuggestionEntry(example));
@@ -121,7 +122,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
             }
         });
         register.addSyntax((sender, context) -> handleRegister(sender, context.get(pass), context.get(confirm), null), pass, confirm);
-        register.addSyntax((sender, context) -> handleRegister(sender, context.get(pass), context.get(confirm), context.get(email)), pass, confirm, email);
+        register.addSyntax((sender, context) -> handleRegister(sender, context.get(pass), context.get(confirm), joinGreedy(context.get(email))), pass, confirm, email);
         MinecraftServer.getCommandManager().register(register);
 
         Command twoFa = new Command("2fa");
@@ -157,7 +158,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
         Command account = new Command("account");
         ArgumentWord accountAction = new ArgumentWord("action").from("email", "totp", "password", "done");
         ArgumentWord accountSub = new ArgumentWord("sub").from("set", "remove", "setup", "confirm", "disable");
-        ArgumentString accountValue = new ArgumentString("value");
+        ArgumentStringArray accountValue = new ArgumentStringArray("value");
         accountValue.setSuggestionCallback((sender, context, suggestion) -> {
             if (!(sender instanceof Player player)) {
                 return;
@@ -192,7 +193,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
         account.addSyntax((sender, context) -> handleAccount(sender instanceof Player p ? p : null,
                 context.get(accountAction), context.get(accountSub), null), accountAction, accountSub);
         account.addSyntax((sender, context) -> handleAccount(sender instanceof Player p ? p : null,
-                context.get(accountAction), context.get(accountSub), context.get(accountValue)),
+                context.get(accountAction), context.get(accountSub), joinGreedy(context.get(accountValue))),
                 accountAction, accountSub, accountValue);
         MinecraftServer.getCommandManager().register(account);
 
@@ -306,6 +307,21 @@ public class CommandAuthPrompt implements IAuthPrompt {
             return;
         }
         requestFactorSetup(player, AuthFactor.TWO_FACTOR, handler);
+    }
+
+    private static String joinGreedy(String[] parts) {
+        if (parts == null || parts.length == 0) {
+            return null;
+        }
+        String value = String.join("", parts).trim();
+        if (value.length() >= 2) {
+            char first = value.charAt(0);
+            char last = value.charAt(value.length() - 1);
+            if ((first == '"' && last == '"') || (first == '\'' && last == '\'')) {
+                value = value.substring(1, value.length() - 1);
+            }
+        }
+        return value.isEmpty() ? null : value;
     }
 
     private String example(Player player, String path, String fallback) {
