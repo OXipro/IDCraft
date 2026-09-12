@@ -18,3 +18,4 @@ account-desk:
   cooldown: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <gray>Please wait</gray> <yellow>%SECONDS%s</yellow> <gray>before using</gray> <aqua>/auth</aqua> <gray>again.</gray>"
   transferring: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <gray>Opening your</gray> <yellow>account desk</yellow><gray>...</gray>"
   locked: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Finish or leave</yellow> <gray>the account desk first.</gray>"
+  skipped-auth: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>Account desk is disabled for skipped-auth players.</red>"

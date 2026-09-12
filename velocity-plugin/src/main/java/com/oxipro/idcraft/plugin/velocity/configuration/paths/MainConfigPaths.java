@@ -25,4 +25,5 @@ public class MainConfigPaths {
     public static final String ACCOUNT_DESK_ENABLED = "account-desk.enabled";
     public static final String ACCOUNT_DESK_RETURN_PREVIOUS = "account-desk.return-to-previous-server";
     public static final String ACCOUNT_DESK_LOCK = "account-desk.lock-to-auth-server";
+    public static final String ACCOUNT_DESK_ALLOW_SKIPPED_AUTH = "account-desk.allow-skipped-auth";
 }

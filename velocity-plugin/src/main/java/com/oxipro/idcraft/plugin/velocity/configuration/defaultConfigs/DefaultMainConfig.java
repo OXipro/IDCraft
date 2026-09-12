@@ -44,6 +44,7 @@ public class DefaultMainConfig extends ConfigFile {
         addDefault(MainConfigPaths.ACCOUNT_DESK_ENABLED, true);
         addDefault(MainConfigPaths.ACCOUNT_DESK_RETURN_PREVIOUS, true);
         addDefault(MainConfigPaths.ACCOUNT_DESK_LOCK, false);
+        addDefault(MainConfigPaths.ACCOUNT_DESK_ALLOW_SKIPPED_AUTH, true);
 
         save(true);
     }

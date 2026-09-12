@@ -302,7 +302,25 @@ public class IDCraftMinestomServer {
                 });
                 return;
             }
-            startVisit(player);
+            if (visits.containsKey(player.getUuid()) || messagingProvider == null) {
+                startVisit(player);
+                return;
+            }
+            asyncAuthExecutor.execute(() -> {
+                if (!ensureGrant(player)) {
+                    MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+                        if (player.isOnline()) {
+                            player.kick(connectDeniedMessage(player));
+                        }
+                    });
+                    return;
+                }
+                MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+                    if (player.isOnline()) {
+                        startVisit(player);
+                    }
+                });
+            });
         });
 
         eventHandler.addListener(PlayerDisconnectEvent.class, event -> {
@@ -318,22 +336,20 @@ public class IDCraftMinestomServer {
         boolean holdDialogs = shouldHoldDialogs(player);
 
         if (event.isFirstConfig() && messagingProvider != null) {
-            ConnectAuthGate.Grant grant = connectAuthGate.awaitGrant(
-                    player.getUuid(), CONNECT_AUTH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            if (grant == null) {
-                LOGGER.warn("No proxy CONNECT_AUTH for {} within {}s", player.getUsername(), CONNECT_AUTH_TIMEOUT_SECONDS);
-                if (player.isOnline()) {
-                    player.kick(connectDeniedMessage(player));
-                }
-                return;
+            ConnectAuthGate.Grant grant = connectAuthGate.tryConsume(player.getUuid());
+            if (grant != null) {
+                visits.put(player.getUuid(), grant);
             }
-            visits.put(player.getUuid(), grant);
         }
         if (!player.isOnline()) {
             return;
         }
 
         if (holdDialogs && !event.isFirstConfig()) {
+            if (!ensureGrant(player)) {
+                player.kick(connectDeniedMessage(player));
+                return;
+            }
             runConfigurationDialogs(event, player);
             return;
         }
@@ -341,14 +357,41 @@ public class IDCraftMinestomServer {
         assignAuthWorld(event);
     }
 
+    private boolean ensureGrant(Player player) {
+        if (visits.containsKey(player.getUuid())) {
+            return true;
+        }
+        if (messagingProvider == null) {
+            return true;
+        }
+        ConnectAuthGate.Grant grant = connectAuthGate.awaitGrant(
+                player.getUuid(), CONNECT_AUTH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        if (grant == null) {
+            LOGGER.warn("No proxy CONNECT_AUTH for {} within {}s", player.getUsername(), CONNECT_AUTH_TIMEOUT_SECONDS);
+            return false;
+        }
+        visits.put(player.getUuid(), grant);
+        return true;
+    }
+
     private void startVisit(Player player) {
         ConnectAuthGate.Grant grant = visits.get(player.getUuid());
         AuthVisitKind kind = grant == null ? AuthVisitKind.LOGIN : grant.kind();
-        if (kind == AuthVisitKind.ACCOUNT_DESK && accountDeskConfig.enabled()) {
-            accountDeskController.start(player);
+        if (kind == AuthVisitKind.ACCOUNT_DESK) {
+            if (accountDeskConfig.enabled()) {
+                accountDeskController.start(player);
+            } else {
+                bounceFromDesk(player);
+            }
             return;
         }
         authFlowController.start(player, kind);
+    }
+
+    private void bounceFromDesk(Player player) {
+        if (messagingProvider != null) {
+            messagingProvider.authenticated(player.getUuid(), serverNameProvider.getCurrentServerName());
+        }
     }
 
     private boolean awaitVisit(Player player) {
