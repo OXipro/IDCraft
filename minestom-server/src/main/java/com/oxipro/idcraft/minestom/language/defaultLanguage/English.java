@@ -123,6 +123,8 @@ public class English extends Language {
         addDefault(LanguagePaths.DESK_HUB_LANGUAGE, "<aqua>Language:</aqua> <white>%LANGUAGE%</white>");
         addDefault(LanguagePaths.DESK_HUB_FACTOR_LINKED, "<green>linked</green>");
         addDefault(LanguagePaths.DESK_HUB_FACTOR_OPEN, "<dark_gray>not linked</dark_gray>");
+        addDefault(LanguagePaths.DESK_HUB_SESSIONS_ON, "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <green>on</green>");
+        addDefault(LanguagePaths.DESK_HUB_SESSIONS_OFF, "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <red>off</red>");
         addDefault(LanguagePaths.DESK_PASSWORD_TITLE,
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>·</dark_gray> <white>Password</white>");
         addDefault(LanguagePaths.DESK_PASSWORD_INTRO,
@@ -160,6 +162,12 @@ public class English extends Language {
                 "<dark_gray>›</dark_gray> <yellow>/account totp setup</yellow> <dark_gray>|</dark_gray> <yellow>/account totp confirm \\<code></yellow> <dark_gray>|</dark_gray> <yellow>/account totp disable</yellow>");
         addDefault(LanguagePaths.DESK_COMMAND_DONE_HINT,
                 "<dark_gray>›</dark_gray> <yellow>/account done</yellow>");
+        addDefault(LanguagePaths.DESK_COMMAND_SESSIONS_HINT,
+                "<dark_gray>›</dark_gray> <yellow>/account sessions on</yellow> <dark_gray>|</dark_gray> <yellow>/account sessions off</yellow>");
+        addDefault(LanguagePaths.DESK_SESSIONS_ENABLED,
+                "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <green>Login sessions enabled.</green>");
+        addDefault(LanguagePaths.DESK_SESSIONS_DISABLED,
+                "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Login sessions disabled.</yellow>");
         addDefault(LanguagePaths.ERROR_FACTOR_NOT_ENROLLED,
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>This factor is not linked.</red>");
         addDefault(LanguagePaths.ERROR_FACTOR_ALREADY_ENROLLED,

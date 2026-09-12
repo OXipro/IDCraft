@@ -55,6 +55,7 @@ public class DialogAuthPrompt implements IAuthPrompt {
     private static final Key FACTOR_SUBMIT = Key.key("idcraft:auth_factor_submit");
     private static final Key FACTOR_CANCEL = Key.key("idcraft:auth_factor_cancel");
     private static final Key DESK_DONE = Key.key("idcraft:desk_done");
+    private static final Key DESK_SESSIONS_TOGGLE = Key.key("idcraft:desk_sessions_toggle");
     private static final Key DESK_PASSWORD_SUBMIT = Key.key("idcraft:desk_password_submit");
     private static final Key DESK_PASSWORD_BACK = Key.key("idcraft:desk_password_back");
     private static final Key DESK_FACTOR_SAVE = Key.key("idcraft:desk_factor_save");
@@ -69,7 +70,8 @@ public class DialogAuthPrompt implements IAuthPrompt {
         record Login(Consumer<LoginSubmission> onSubmit, boolean needTotp) implements Pending {}
         record Register() implements Pending {}
         record FactorSetup(AuthFactor factor) implements Pending {}
-        record Hub(Consumer<AuthFactor> onOpen, Runnable onDone, Map<AuthFactor, Boolean> factors) implements Pending {}
+        record Hub(Consumer<AuthFactor> onOpen, Runnable onDone, Map<AuthFactor, Boolean> factors,
+                   Boolean sessionsEnabled, Consumer<Boolean> onToggleSessions) implements Pending {}
         record Password(Consumer<PasswordChangeSubmission> onSubmit, Runnable onBack, boolean requireCurrent, boolean createAccount) implements Pending {}
         record FactorEdit(AuthFactor factor, boolean enrolled, boolean requireCurrent,
                           BiConsumer<String, String> onSave, Consumer<String> onRemove, Runnable onBack) implements Pending {}
@@ -176,7 +178,7 @@ public class DialogAuthPrompt implements IAuthPrompt {
         } else if (state instanceof Pending.FactorSetup factorSetup) {
             showFactorSetupDialog(player, factorSetup.factor(), message);
         } else if (state instanceof Pending.Hub hub) {
-            showHub(player, hub.factors(), message);
+            showHub(player, hub.factors(), hub.sessionsEnabled(), message);
         } else if (state instanceof Pending.Password password) {
             showPassword(player, password.requireCurrent(), password.createAccount(), message);
         } else if (state instanceof Pending.FactorEdit edit) {
@@ -198,8 +200,20 @@ public class DialogAuthPrompt implements IAuthPrompt {
 
     @Override
     public void requestAccountHub(Player player, Map<AuthFactor, Boolean> factors, Consumer<AuthFactor> onOpen, Runnable onDone) {
-        pending.put(player.getUuid(), new Pending.Hub(onOpen, onDone, factors));
-        showHub(player, factors, null);
+        requestAccountHub(player, factors, onOpen, onDone, null, null);
+    }
+
+    @Override
+    public void requestAccountHub(
+            Player player,
+            Map<AuthFactor, Boolean> factors,
+            Consumer<AuthFactor> onOpen,
+            Runnable onDone,
+            Boolean sessionsEnabled,
+            Consumer<Boolean> onToggleSessions
+    ) {
+        pending.put(player.getUuid(), new Pending.Hub(onOpen, onDone, factors, sessionsEnabled, onToggleSessions));
+        showHub(player, factors, sessionsEnabled, null);
     }
 
     @Override
@@ -269,6 +283,10 @@ public class DialogAuthPrompt implements IAuthPrompt {
         if (state instanceof Pending.Hub hub) {
             if (key.equals(DESK_DONE)) {
                 hub.onDone().run();
+                return;
+            }
+            if (key.equals(DESK_SESSIONS_TOGGLE) && hub.onToggleSessions() != null && hub.sessionsEnabled() != null) {
+                hub.onToggleSessions().accept(!hub.sessionsEnabled());
                 return;
             }
             AuthFactor opened = deskFactorFromKey(key);
@@ -390,7 +408,7 @@ public class DialogAuthPrompt implements IAuthPrompt {
         if (returnTo instanceof Pending.Register) {
             showRegisterDialog(player, null);
         } else if (returnTo instanceof Pending.Hub hub) {
-            showHub(player, hub.factors(), null);
+            showHub(player, hub.factors(), hub.sessionsEnabled(), null);
         }
     }
 
@@ -454,7 +472,7 @@ public class DialogAuthPrompt implements IAuthPrompt {
         return messages.message(player, lang, path, Placeholders.of(PlaceholderKeys.LANGUAGE, fancy));
     }
 
-    private void showHub(Player player, Map<AuthFactor, Boolean> factors, Component error) {
+    private void showHub(Player player, Map<AuthFactor, Boolean> factors, Boolean sessionsEnabled, Component error) {
         ILanguage lang = messages.languageOf(player);
         List<DialogBody> body = new ArrayList<>();
         boolean hasPassword = Boolean.TRUE.equals(factors.get(AuthFactor.PASSWORD));
@@ -480,6 +498,11 @@ public class DialogAuthPrompt implements IAuthPrompt {
                 label = label.append(Component.text(" | ", NamedTextColor.DARK_GRAY)).append(text(player, lang, status));
             }
             actions.add(button(label, deskFactorKey(entry.getKey())));
+        }
+        if (sessionsEnabled != null) {
+            actions.add(button(text(player, lang, sessionsEnabled
+                    ? LanguagePaths.DESK_HUB_SESSIONS_ON
+                    : LanguagePaths.DESK_HUB_SESSIONS_OFF), DESK_SESSIONS_TOGGLE));
         }
         if (deskConfig.languageSelector()) {
             actions.add(button(languageButtonLabel(player, lang, LanguagePaths.DESK_HUB_LANGUAGE), LANG_OPEN));

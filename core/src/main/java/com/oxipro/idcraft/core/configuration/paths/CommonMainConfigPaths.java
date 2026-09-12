@@ -33,6 +33,7 @@ public class CommonMainConfigPaths {
 
     public static final String AUTH_SESSION_ENABLED = "auth.session.enabled";
     public static final String AUTH_SESSION_TTL = "auth.session.ttl";
+    public static final String AUTH_SESSION_PLAYER_OPT_OUT = "auth.session.player-opt-out";
     public static final String AUTH_SESSION_SUPPORT_CRACK = "auth.session.support.crack";
     public static final String AUTH_SESSION_SUPPORT_PREMIUM = "auth.session.support.premium";
 

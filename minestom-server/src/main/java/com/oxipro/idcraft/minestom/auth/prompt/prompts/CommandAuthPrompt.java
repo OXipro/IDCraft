@@ -35,7 +35,8 @@ public class CommandAuthPrompt implements IAuthPrompt {
         record Login(Consumer<LoginSubmission> onSubmit) implements Pending {}
         record Register() implements Pending {}
         record FactorSetup(AuthFactor factor, Consumer<String> onSubmit) implements Pending {}
-        record Hub(Consumer<AuthFactor> onOpen, Runnable onDone, Map<AuthFactor, Boolean> factors) implements Pending {}
+        record Hub(Consumer<AuthFactor> onOpen, Runnable onDone, Map<AuthFactor, Boolean> factors,
+                   Boolean sessionsEnabled, Consumer<Boolean> onToggleSessions) implements Pending {}
         record Password(Consumer<PasswordChangeSubmission> onSubmit, Runnable onBack, boolean requireCurrent) implements Pending {}
         record FactorEdit(AuthFactor factor, BiConsumer<String, String> onSave, Consumer<String> onRemove) implements Pending {}
     }
@@ -155,8 +156,8 @@ public class CommandAuthPrompt implements IAuthPrompt {
         MinecraftServer.getCommandManager().register(twoFa);
 
         Command account = new Command("account");
-        ArgumentWord accountAction = new ArgumentWord("action").from("email", "totp", "password", "done");
-        ArgumentWord accountSub = new ArgumentWord("sub").from("set", "remove", "setup", "confirm", "disable");
+        ArgumentWord accountAction = new ArgumentWord("action").from("email", "totp", "password", "done", "sessions");
+        ArgumentWord accountSub = new ArgumentWord("sub").from("set", "remove", "setup", "confirm", "disable", "on", "off");
         ArgumentString accountValue = new ArgumentString("value");
         accountValue.setSuggestionCallback((sender, context, suggestion) -> {
             if (!(sender instanceof Player player)) {
@@ -175,7 +176,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
         });
         account.setDefaultExecutor((sender, context) -> {
             if (sender instanceof Player player && pending.get(player.getUuid()) instanceof Pending.Hub hub) {
-                showHubHints(player, hub.factors());
+                showHubHints(player, hub.factors(), hub.sessionsEnabled());
             }
         });
         account.addSyntax((sender, context) -> {
@@ -214,6 +215,17 @@ public class CommandAuthPrompt implements IAuthPrompt {
         }
         Pending state = pending.get(player.getUuid());
         if (state instanceof Pending.Hub hub) {
+            if ("sessions".equalsIgnoreCase(target)) {
+                if (hub.onToggleSessions() == null || hub.sessionsEnabled() == null) {
+                    return;
+                }
+                if ("on".equalsIgnoreCase(sub)) {
+                    hub.onToggleSessions().accept(true);
+                } else if ("off".equalsIgnoreCase(sub)) {
+                    hub.onToggleSessions().accept(false);
+                }
+                return;
+            }
             if ("password".equalsIgnoreCase(target)) {
                 hub.onOpen().accept(AuthFactor.PASSWORD);
                 return;
@@ -400,8 +412,20 @@ public class CommandAuthPrompt implements IAuthPrompt {
 
     @Override
     public void requestAccountHub(Player player, Map<AuthFactor, Boolean> factors, Consumer<AuthFactor> onOpen, Runnable onDone) {
-        pending.put(player.getUuid(), new Pending.Hub(onOpen, onDone, factors));
-        showHubHints(player, factors);
+        requestAccountHub(player, factors, onOpen, onDone, null, null);
+    }
+
+    @Override
+    public void requestAccountHub(
+            Player player,
+            Map<AuthFactor, Boolean> factors,
+            Consumer<AuthFactor> onOpen,
+            Runnable onDone,
+            Boolean sessionsEnabled,
+            Consumer<Boolean> onToggleSessions
+    ) {
+        pending.put(player.getUuid(), new Pending.Hub(onOpen, onDone, factors, sessionsEnabled, onToggleSessions));
+        showHubHints(player, factors, sessionsEnabled);
     }
 
     @Override
@@ -444,6 +468,10 @@ public class CommandAuthPrompt implements IAuthPrompt {
     }
 
     private void showHubHints(Player player, Map<AuthFactor, Boolean> factors) {
+        showHubHints(player, factors, null);
+    }
+
+    private void showHubHints(Player player, Map<AuthFactor, Boolean> factors, Boolean sessionsEnabled) {
         safeSend(player, messages.message(player, LanguagePaths.DESK_COMMAND_HINT));
         if (factors.containsKey(AuthFactor.PASSWORD)) {
             safeSend(player, messages.message(player, Boolean.TRUE.equals(factors.get(AuthFactor.PASSWORD))
@@ -455,6 +483,9 @@ public class CommandAuthPrompt implements IAuthPrompt {
         }
         if (factors.containsKey(AuthFactor.TWO_FACTOR)) {
             safeSend(player, messages.message(player, LanguagePaths.DESK_COMMAND_TOTP_HINT));
+        }
+        if (sessionsEnabled != null) {
+            safeSend(player, messages.message(player, LanguagePaths.DESK_COMMAND_SESSIONS_HINT));
         }
         safeSend(player, messages.message(player, LanguagePaths.DESK_COMMAND_DONE_HINT));
     }

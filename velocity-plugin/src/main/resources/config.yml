@@ -47,6 +47,7 @@ auth:
   session:
     enabled: true
     ttl: 1440
+    player-opt-out: true
     support:
       crack: true
       premium: true

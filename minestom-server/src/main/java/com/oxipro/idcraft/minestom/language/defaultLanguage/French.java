@@ -81,6 +81,8 @@ public class French extends Language {
         addDefault(LanguagePaths.DESK_HUB_LANGUAGE, "<aqua>Langue :</aqua> <white>%LANGUAGE%</white>");
         addDefault(LanguagePaths.DESK_HUB_FACTOR_LINKED, "<green>lie</green>");
         addDefault(LanguagePaths.DESK_HUB_FACTOR_OPEN, "<dark_gray>non lie</dark_gray>");
+        addDefault(LanguagePaths.DESK_HUB_SESSIONS_ON, "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <green>on</green>");
+        addDefault(LanguagePaths.DESK_HUB_SESSIONS_OFF, "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <red>off</red>");
         addDefault(LanguagePaths.DESK_PASSWORD_TITLE, "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>·</dark_gray> <white>Mot de passe</white>");
         addDefault(LanguagePaths.DESK_PASSWORD_INTRO, "<gray>Entre ton mot de passe actuel et un nouveau.</gray>");
         addDefault(LanguagePaths.DESK_PASSWORD_CREATE_INTRO, "<gray>Choisis un mot de passe pour ce compte.</gray>");
@@ -104,6 +106,9 @@ public class French extends Language {
         addDefault(LanguagePaths.DESK_COMMAND_EMAIL_HINT, "<dark_gray>›</dark_gray> <yellow>/account email set \\<addr></yellow> <dark_gray>|</dark_gray> <yellow>/account email remove</yellow>");
         addDefault(LanguagePaths.DESK_COMMAND_TOTP_HINT, "<dark_gray>›</dark_gray> <yellow>/account totp setup</yellow> <dark_gray>|</dark_gray> <yellow>/account totp confirm \\<code></yellow> <dark_gray>|</dark_gray> <yellow>/account totp disable</yellow>");
         addDefault(LanguagePaths.DESK_COMMAND_DONE_HINT, "<dark_gray>›</dark_gray> <yellow>/account done</yellow>");
+        addDefault(LanguagePaths.DESK_COMMAND_SESSIONS_HINT, "<dark_gray>›</dark_gray> <yellow>/account sessions on</yellow> <dark_gray>|</dark_gray> <yellow>/account sessions off</yellow>");
+        addDefault(LanguagePaths.DESK_SESSIONS_ENABLED, "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <green>Sessions de connexion activees.</green>");
+        addDefault(LanguagePaths.DESK_SESSIONS_DISABLED, "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Sessions de connexion desactivees.</yellow>");
         addDefault(LanguagePaths.ERROR_FACTOR_NOT_ENROLLED, "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>Ce facteur n'est pas lie.</red>");
         addDefault(LanguagePaths.ERROR_FACTOR_ALREADY_ENROLLED, "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>Ce facteur est deja lie.</red>");
         save(true);

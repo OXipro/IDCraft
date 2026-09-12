@@ -36,6 +36,17 @@ public interface IAuthPrompt {
             Runnable onDone
     );
 
+    default void requestAccountHub(
+            Player player,
+            Map<AuthFactor, Boolean> factors,
+            java.util.function.Consumer<AuthFactor> onOpen,
+            Runnable onDone,
+            Boolean sessionsEnabled,
+            java.util.function.Consumer<Boolean> onToggleSessions
+    ) {
+        requestAccountHub(player, factors, onOpen, onDone);
+    }
+
     void requestPasswordChange(
             Player player,
             boolean requireCurrent,

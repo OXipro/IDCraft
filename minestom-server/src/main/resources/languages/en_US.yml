@@ -76,6 +76,8 @@ account-desk:
     language: "<aqua>Language:</aqua> <white>%LANGUAGE%</white>"
     factor-linked: "<green>linked</green>"
     factor-open: "<dark_gray>not linked</dark_gray>"
+    sessions-on: "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <green>on</green>"
+    sessions-off: "<yellow>Sessions</yellow> <dark_gray>|</dark_gray> <red>off</red>"
   password:
     title: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>·</dark_gray> <white>Password</white>"
     intro: "<gray>Enter your current password and a new one.</gray>"
@@ -102,3 +104,7 @@ account-desk:
     email-hint: "<dark_gray>›</dark_gray> <yellow>/account email set \\<addr></yellow> <dark_gray>|</dark_gray> <yellow>/account email remove</yellow>"
     totp-hint: "<dark_gray>›</dark_gray> <yellow>/account totp setup</yellow> <dark_gray>|</dark_gray> <yellow>/account totp confirm \\<code></yellow> <dark_gray>|</dark_gray> <yellow>/account totp disable</yellow>"
     done-hint: "<dark_gray>›</dark_gray> <yellow>/account done</yellow>"
+    sessions-hint: "<dark_gray>›</dark_gray> <yellow>/account sessions on</yellow> <dark_gray>|</dark_gray> <yellow>/account sessions off</yellow>"
+  sessions:
+    enabled: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <green>Login sessions enabled.</green>"
+    disabled: "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Login sessions disabled.</yellow>"

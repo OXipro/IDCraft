@@ -217,7 +217,8 @@ public class IDCraftCore {
                 cache,
                 mojangVerifier,
                 passwordHasher,
-                authManagerConfig
+                authManagerConfig,
+                cssdb == null ? null : cssdb.getPlayerSettingCache()
         );
     }
 

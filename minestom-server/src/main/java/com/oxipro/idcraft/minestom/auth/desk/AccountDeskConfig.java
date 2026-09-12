@@ -14,17 +14,20 @@ public final class AccountDeskConfig {
     private final Set<AuthFactor> manage;
     private final Set<AuthFactor> requireCurrentPassword;
     private final boolean languageSelector;
+    private final boolean manageSessions;
 
     private AccountDeskConfig(
             boolean enabled,
             Set<AuthFactor> manage,
             Set<AuthFactor> requireCurrentPassword,
-            boolean languageSelector
+            boolean languageSelector,
+            boolean manageSessions
     ) {
         this.enabled = enabled;
         this.manage = manage;
         this.requireCurrentPassword = requireCurrentPassword;
         this.languageSelector = languageSelector;
+        this.manageSessions = manageSessions;
     }
 
     public static AccountDeskConfig fromConfig(ConfigFile config) {
@@ -35,11 +38,17 @@ public final class AccountDeskConfig {
             languageSelector = config.getBoolean(MainConfigPaths.ACCOUNT_DESK_LANGUAGE_SELECTOR);
         } catch (Exception ignored) {
         }
+        boolean manageSessions = true;
+        try {
+            manageSessions = config.getBoolean(MainConfigPaths.ACCOUNT_DESK_MANAGE_SESSIONS);
+        } catch (Exception ignored) {
+        }
         return new AccountDeskConfig(
                 config.getBoolean(MainConfigPaths.ACCOUNT_DESK_ENABLED),
                 manage,
                 requireCurrent,
-                languageSelector
+                languageSelector,
+                manageSessions
         );
     }
 
@@ -71,5 +80,9 @@ public final class AccountDeskConfig {
 
     public boolean languageSelector() {
         return languageSelector;
+    }
+
+    public boolean manageSessions() {
+        return manageSessions;
     }
 }

@@ -64,6 +64,7 @@ public class DefaultMainConfig extends ConfigFile {
 
         addDefault(MainConfigPaths.ACCOUNT_DESK_ENABLED, true);
         addDefault(MainConfigPaths.ACCOUNT_DESK_MANAGE, List.of("PASSWORD", "EMAIL", "TWO_FACTOR"));
+        addDefault(MainConfigPaths.ACCOUNT_DESK_MANAGE_SESSIONS, true);
         addDefault(MainConfigPaths.ACCOUNT_DESK_REQUIRE_CURRENT_PASSWORD, List.of("PASSWORD", "EMAIL", "TWO_FACTOR"));
         addDefault(MainConfigPaths.ACCOUNT_DESK_LANGUAGE_SELECTOR, false);
 
