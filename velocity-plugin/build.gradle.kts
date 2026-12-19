@@ -19,8 +19,13 @@ dependencies {
     implementation(project(":velocity-shulker-impl"))
     implementation(libs.configlang.standalone)
     implementation(libs.configlang.velocity)
-    implementation(libs.cssdb)
+    implementation(libs.cssdb) {
+        exclude(group = "com.mysql")
+        exclude(group = "org.postgresql")
+        exclude(group = "org.mariadb.jdbc")
+    }
     implementation(libs.bstats.veloicty)
+    implementation(libs.libby.velocity)
     compileOnly(libs.velocity)
     compileOnly(libs.floodgate)
     compileOnly(libs.slf4j.api)
@@ -36,6 +41,10 @@ tasks.shadowJar {
     archiveClassifier.set("")
     archiveVersion.set("")
     mergeServiceFiles()
+    relocate("net.byteflux.libby", "com.oxipro.idcraft.libs.libby")
+    exclude("com/mysql/**")
+    exclude("org/postgresql/**")
+    exclude("org/mariadb/jdbc/**")
     manifest {
         attributes("Implementation-Title" to "IDCraft", "Implementation-Version" to project.version.toString())
     }

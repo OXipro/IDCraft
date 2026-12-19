@@ -11,5 +11,5 @@ java {
 dependencies {
     api(project(":api"))
     implementation(libs.hikaricp)
-    implementation(libs.postgresql.driver)
+    compileOnly(libs.postgresql.driver)
 }

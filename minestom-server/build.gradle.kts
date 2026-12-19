@@ -12,7 +12,11 @@ dependencies {
     implementation(project(":db-mysql"))
     implementation(project(":redis-provider"))
     implementation(project(":minestom-shulker-impl"))
-    implementation(libs.cssdb)
+    implementation(libs.cssdb) {
+        exclude(group = "com.mysql")
+        exclude(group = "org.postgresql")
+        exclude(group = "org.mariadb.jdbc")
+    }
     implementation(libs.configlang.minestom)
     implementation(libs.minestom)
 
@@ -29,8 +33,18 @@ tasks.shadowJar {
     archiveClassifier.set("")
     archiveVersion.set("")
     mergeServiceFiles()
+    relocate("net.byteflux.libby", "com.oxipro.idcraft.libs.libby")
+    exclude("com/mysql/**")
+    exclude("org/postgresql/**")
+    exclude("org/mariadb/jdbc/**")
     manifest {
-        attributes("Implementation-Title" to "IDCraft", "Implementation-Version" to project.version.toString())
+        attributes(
+            "Implementation-Title" to "IDCraft",
+            "Implementation-Version" to project.version.toString(),
+            "Premain-Class" to "com.oxipro.idcraft.minestom.libs.ClasspathAgent",
+            "Agent-Class" to "com.oxipro.idcraft.minestom.libs.ClasspathAgent",
+            "Launcher-Agent-Class" to "com.oxipro.idcraft.minestom.libs.ClasspathAgent"
+        )
     }
 }
 

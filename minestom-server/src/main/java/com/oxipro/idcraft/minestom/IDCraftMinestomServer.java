@@ -14,9 +14,9 @@ import com.oxipro.idcraft.api.platform.PlatformType;
 import com.oxipro.idcraft.api.session.ICacheProvider;
 import com.oxipro.idcraft.api.support.servername.IServerNameProvider;
 import com.oxipro.idcraft.core.IDCraftCore;
-import com.oxipro.idcraft.core.configuration.LanguageSettingsConfig;
 import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
 import com.oxipro.idcraft.core.logging.StartSummary;
+import com.oxipro.idcraft.minestom.libs.ServerRootLibraryManager;
 import com.oxipro.idcraft.core.utils.message.MessageUtils;
 import com.oxipro.idcraft.api.auth.AuthVisitKind;
 import com.oxipro.idcraft.minestom.auth.AuthFlowController;
@@ -125,7 +125,11 @@ public class IDCraftMinestomServer {
         initConfig();
         this.networkConfig = NetworkConfig.fromConfig(mainConfig);
 
-        this.core = new IDCraftCore(LOGGER, configManager);
+        this.core = new IDCraftCore(
+                LOGGER,
+                configManager,
+                new ServerRootLibraryManager()
+        );
         if (!core.init()) {
             throw new IllegalStateException("IDCraft core failed to initialize");
         }
@@ -191,12 +195,11 @@ public class IDCraftMinestomServer {
             throw new IllegalStateException("Cannot create languages directory: " + languagesDir.getAbsolutePath());
         }
 
-        LanguageSettings langSettings = LanguageSettingsConfig.fromConfig(mainConfig);
         configLang = new ConfigLang(
                 CONFIG_DIR,
                 core.getCssdb().getPlayerSettingCache(),
                 core.getCssdb().getPlayerSettingsRepository(),
-                langSettings
+                LanguageSettings.fromConfig(mainConfig)
         );
         Map<Locale, ILanguage> defaultLangList = new HashMap<>();
         defaultLangList.put(Locale.US, new English(server));

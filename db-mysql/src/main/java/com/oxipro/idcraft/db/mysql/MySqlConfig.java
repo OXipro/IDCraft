@@ -35,6 +35,6 @@ public class MySqlConfig {
     }
 
     String jdbcUrl() {
-        return "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&serverTimezone=UTC";
+        return "jdbc:mariadb://" + host + ":" + port + "/" + database + "?useSSL=false";
     }
 }

@@ -7,7 +7,12 @@ dependencies {
     implementation(project(":db-mysql"))
     implementation(project(":redis-provider"))
     implementation(libs.configlang.api)
-    implementation(libs.cssdb)
+    implementation(libs.cssdb) {
+        exclude(group = "com.mysql")
+        exclude(group = "org.postgresql")
+        exclude(group = "org.mariadb.jdbc")
+    }
+    api(libs.libby.core)
     api(project(":api"))
     api(libs.adventure.api)
     api(libs.adventure.minimessage)
