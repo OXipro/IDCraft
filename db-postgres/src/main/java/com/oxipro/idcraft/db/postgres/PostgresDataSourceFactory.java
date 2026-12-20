@@ -23,7 +23,6 @@ public final class PostgresDataSourceFactory {
         hikariConfig.setPassword(config.getPassword());
         hikariConfig.setMaximumPoolSize(config.getPoolSize());
         hikariConfig.setPoolName("idcraft-postgres");
-        // Isolated plugin classloaders (Velocity) never register JDBC SPI drivers.
         hikariConfig.setDriverClassName("org.postgresql.Driver");
         return new HikariDataSource(hikariConfig);
     }

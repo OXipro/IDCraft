@@ -9,6 +9,7 @@ allprojects {
     repositories {
         mavenCentral()
         mavenLocal()
+        maven("https://repo.alessiodp.com/releases/")
     }
 }
 

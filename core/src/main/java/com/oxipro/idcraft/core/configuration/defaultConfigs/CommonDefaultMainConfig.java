@@ -1,6 +1,7 @@
 package com.oxipro.idcraft.core.configuration.defaultConfigs;
 
 import com.oxipro.cmu.configlang.api.config.IConfigFile;
+import com.oxipro.cmu.configlang.api.config.defaults.LanguageSettingsConfigPaths;
 import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
 import org.slf4j.event.Level;
 
@@ -54,8 +55,8 @@ public class CommonDefaultMainConfig {
         c.addDefault(CommonMainConfigPaths.LOGGER_LEVEL, Level.INFO.toString());
         c.addDefault(CommonMainConfigPaths.LOGGER_SUMMARY, true);
 
-        c.addDefault(CommonMainConfigPaths.LANGUAGE_CLIENT_LOCALE, true);
-        c.addDefault(CommonMainConfigPaths.LANGUAGE_IP, true);
-        c.addDefault(CommonMainConfigPaths.LANGUAGE_FALLBACK, "en_US");
+        c.addDefault(LanguageSettingsConfigPaths.LANGUAGE_CLIENT_LOCALE, true);
+        c.addDefault(LanguageSettingsConfigPaths.LANGUAGE_IP, true);
+        c.addDefault(LanguageSettingsConfigPaths.LANGUAGE_FALLBACK, "en_US");
     }
 }
