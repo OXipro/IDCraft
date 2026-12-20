@@ -13,6 +13,7 @@ import com.oxipro.idcraft.api.password.IPasswordHasher;
 import com.oxipro.idcraft.api.session.ICacheProvider;
 import com.oxipro.idcraft.api.session.Session;
 import com.oxipro.idcraft.core.utils.OfflineUUIDUtil;
+import com.oxipro.cssdb.cache.PlayerSettingCache;
 
 import java.net.InetAddress;
 import java.util.Locale;
@@ -24,11 +25,14 @@ import java.util.UUID;
  */
 public class AuthManager implements IAuthManager {
 
+    private static final String SESSION_SETTING = "idcraft.session.enabled";
+
     private final IAccountRepository accountRepository;
     private final ICacheProvider sessionCache;
     private final IMojangVerifier mojangVerifier;
     private final IPasswordHasher passwordHasher;
     private final AuthManagerConfig config;
+    private final PlayerSettingCache playerSettings;
 
     public AuthManager(
             IAccountRepository accountRepository,
@@ -37,11 +41,23 @@ public class AuthManager implements IAuthManager {
             IPasswordHasher passwordHasher,
             AuthManagerConfig config
     ) {
+        this(accountRepository, sessionCache, mojangVerifier, passwordHasher, config, null);
+    }
+
+    public AuthManager(
+            IAccountRepository accountRepository,
+            ICacheProvider sessionCache,
+            IMojangVerifier mojangVerifier,
+            IPasswordHasher passwordHasher,
+            AuthManagerConfig config,
+            PlayerSettingCache playerSettings
+    ) {
         this.accountRepository = accountRepository;
         this.sessionCache = sessionCache;
         this.mojangVerifier = mojangVerifier;
         this.passwordHasher = passwordHasher;
         this.config = config;
+        this.playerSettings = playerSettings;
     }
 
     // --- proxy ---
@@ -354,7 +370,9 @@ public class AuthManager implements IAuthManager {
         if (type == PlayerAuthType.FLOODGATE) {
             return;
         }
-        // Future: player opt-out checked here
+        if (!areSessionsEnabledFor(uuid)) {
+            return;
+        }
         sessionCache.put(Session.authenticated(username, uuid, type, ip), config.getSessionTtl());
     }
 
@@ -362,6 +380,35 @@ public class AuthManager implements IAuthManager {
     public void invalidateSession(UUID uuid) {
         if (uuid != null) {
             sessionCache.invalidate(uuid);
+        }
+    }
+
+    @Override
+    public boolean isPlayerSessionOptOutAllowed() {
+        return config.isPlayerSessionOptOut();
+    }
+
+    @Override
+    public boolean areSessionsEnabledFor(UUID uuid) {
+        if (uuid == null || !config.isPlayerSessionOptOut() || playerSettings == null) {
+            return true;
+        }
+        String value = playerSettings.get(uuid, SESSION_SETTING);
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        return !value.equalsIgnoreCase("false");
+    }
+
+    @Override
+    public void setSessionsEnabledFor(UUID uuid, boolean enabled) {
+        if (uuid == null || !config.isPlayerSessionOptOut() || playerSettings == null) {
+            return;
+        }
+        playerSettings.set(uuid, SESSION_SETTING, enabled ? "true" : "false");
+        playerSettings.save(uuid);
+        if (!enabled) {
+            invalidateSession(uuid);
         }
     }
 
@@ -411,6 +458,10 @@ public class AuthManager implements IAuthManager {
             return null;
         }
         if (!config.getUseSessions()) {
+            return null;
+        }
+        if (!areSessionsEnabledFor(session.getUuid())) {
+            invalidateQuiet(session);
             return null;
         }
         if (!isSessionTypeSupported(session.getType())) {

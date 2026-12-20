@@ -77,6 +77,12 @@ public interface IAuthManager {
      */
     void invalidateSession(UUID uuid);
 
+    boolean isPlayerSessionOptOutAllowed();
+
+    boolean areSessionsEnabledFor(UUID uuid);
+
+    void setSessionsEnabledFor(UUID uuid, boolean enabled);
+
     AuthResult changePassword(UUID uuid, String currentPassword, String newPassword, String confirmPassword);
 
     AuthResult createPassword(UUID uuid, String username, String newPassword, String confirmPassword, String ip);

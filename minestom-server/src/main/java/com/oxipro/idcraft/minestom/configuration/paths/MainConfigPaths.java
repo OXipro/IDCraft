@@ -41,6 +41,7 @@ public final class MainConfigPaths {
 
     public static final String ACCOUNT_DESK_ENABLED = "account-desk.enabled";
     public static final String ACCOUNT_DESK_MANAGE = "account-desk.manage";
+    public static final String ACCOUNT_DESK_MANAGE_SESSIONS = "account-desk.manage-sessions";
     public static final String ACCOUNT_DESK_REQUIRE_CURRENT_PASSWORD = "account-desk.require-current-password-for";
     public static final String ACCOUNT_DESK_LANGUAGE_SELECTOR = "account-desk.language-selector";
 

@@ -71,6 +71,8 @@ public class LanguagePaths {
     public static final String DESK_HUB_LANGUAGE = "account-desk.hub.language";
     public static final String DESK_HUB_FACTOR_LINKED = "account-desk.hub.factor-linked";
     public static final String DESK_HUB_FACTOR_OPEN = "account-desk.hub.factor-open";
+    public static final String DESK_HUB_SESSIONS_ON = "account-desk.hub.sessions-on";
+    public static final String DESK_HUB_SESSIONS_OFF = "account-desk.hub.sessions-off";
     public static final String DESK_PASSWORD_TITLE = "account-desk.password.title";
     public static final String DESK_PASSWORD_INTRO = "account-desk.password.intro";
     public static final String DESK_PASSWORD_CREATE_INTRO = "account-desk.password.create-intro";
@@ -94,6 +96,9 @@ public class LanguagePaths {
     public static final String DESK_COMMAND_EMAIL_HINT = "account-desk.command.email-hint";
     public static final String DESK_COMMAND_TOTP_HINT = "account-desk.command.totp-hint";
     public static final String DESK_COMMAND_DONE_HINT = "account-desk.command.done-hint";
+    public static final String DESK_COMMAND_SESSIONS_HINT = "account-desk.command.sessions-hint";
+    public static final String DESK_SESSIONS_ENABLED = "account-desk.sessions.enabled";
+    public static final String DESK_SESSIONS_DISABLED = "account-desk.sessions.disabled";
     public static final String ERROR_FACTOR_NOT_ENROLLED = "auth.error.factor-not-enrolled";
     public static final String ERROR_FACTOR_ALREADY_ENROLLED = "auth.error.factor-already-enrolled";
 }

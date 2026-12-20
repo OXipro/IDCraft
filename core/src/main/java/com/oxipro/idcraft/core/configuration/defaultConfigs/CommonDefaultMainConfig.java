@@ -33,6 +33,7 @@ public class CommonDefaultMainConfig {
         c.addDefault(CommonMainConfigPaths.AUTH_MODE, "MIXED");
         c.addDefault(CommonMainConfigPaths.AUTH_SESSION_ENABLED, true);
         c.addDefault(CommonMainConfigPaths.AUTH_SESSION_TTL, 1440L);
+        c.addDefault(CommonMainConfigPaths.AUTH_SESSION_PLAYER_OPT_OUT, true);
         c.addDefault(CommonMainConfigPaths.AUTH_SESSION_SUPPORT_CRACK, true);
         c.addDefault(CommonMainConfigPaths.AUTH_SESSION_SUPPORT_PREMIUM, true);
         c.addDefault(CommonMainConfigPaths.AUTH_CRACK_ALLOW_ON_PREMIUM_USERNAME, false);

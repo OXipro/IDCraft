@@ -96,6 +96,18 @@ public class AuthPromptSelector implements IAuthPrompt {
     }
 
     @Override
+    public void requestAccountHub(
+            Player player,
+            Map<AuthFactor, Boolean> factors,
+            Consumer<AuthFactor> onOpen,
+            Runnable onDone,
+            Boolean sessionsEnabled,
+            Consumer<Boolean> onToggleSessions
+    ) {
+        select(player).requestAccountHub(player, factors, onOpen, onDone, sessionsEnabled, onToggleSessions);
+    }
+
+    @Override
     public void requestPasswordChange(
             Player player,
             boolean requireCurrent,
