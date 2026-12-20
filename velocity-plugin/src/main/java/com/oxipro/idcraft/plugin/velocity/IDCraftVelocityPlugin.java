@@ -10,9 +10,9 @@ import com.oxipro.idcraft.api.messaging.IMessagingProvider;
 import com.oxipro.idcraft.api.platform.PlatformType;
 import com.oxipro.idcraft.core.IDCraft;
 import com.oxipro.idcraft.core.IDCraftCore;
-import com.oxipro.idcraft.core.configuration.LanguageSettingsConfig;
 import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
 import com.oxipro.idcraft.core.logging.StartSummary;
+import com.oxipro.idcraft.plugin.velocity.libs.ServerRootLibraryManager;
 import com.oxipro.idcraft.plugin.velocity.auth.PlayerAuthContext;
 import com.oxipro.idcraft.plugin.velocity.authservers.AuthServersManager;
 import com.oxipro.idcraft.plugin.velocity.commands.AuthCommand;
@@ -84,7 +84,11 @@ public class IDCraftVelocityPlugin implements IDCraft {
             return;
         }
 
-        this.core = new IDCraftCore(logger, configManager);
+        this.core = new IDCraftCore(
+                logger,
+                configManager,
+                new ServerRootLibraryManager(logger, pluginData, server.getPluginManager(), plugin)
+        );
         if (!core.init()) {
             logger.error("IDCraft core failed to initialize");
             return;
@@ -168,13 +172,11 @@ public class IDCraftVelocityPlugin implements IDCraft {
     }
 
     public boolean initConfigLang() {
-        LanguageSettings languageSettings = LanguageSettingsConfig.fromConfig(configManager.getMain());
-
         this.configLang = new ConfigLang(
                 pluginData.toFile(),
                 core.getCssdb().getPlayerSettingCache(),
                 core.getCssdb().getPlayerSettingsRepository(),
-                languageSettings
+                LanguageSettings.fromConfig(mainConfig)
         );
 
         Map<Locale, ILanguage> defaults = new HashMap<>();

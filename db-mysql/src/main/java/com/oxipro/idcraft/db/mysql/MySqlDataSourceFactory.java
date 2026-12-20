@@ -23,8 +23,7 @@ public final class MySqlDataSourceFactory {
         hikariConfig.setPassword(config.getPassword());
         hikariConfig.setMaximumPoolSize(config.getPoolSize());
         hikariConfig.setPoolName("idcraft-mysql");
-        // Isolated plugin classloaders (Velocity) never register JDBC SPI drivers.
-        hikariConfig.setDriverClassName("com.mysql.cj.jdbc.Driver");
+        hikariConfig.setDriverClassName("org.mariadb.jdbc.Driver");
         return new HikariDataSource(hikariConfig);
     }
 

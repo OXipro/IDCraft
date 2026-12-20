@@ -151,10 +151,7 @@ public class AuthFlowController {
 
         AuthResult result = authManager.login(player.getUuid(), player.getUsername(), password, ip);
         if (!result.isSuccess()) {
-            runMain(() -> {
-                authPrompt.notifyError(player, translateError(player, result.getErrorCode()));
-                beginLogin(player);
-            });
+            runMain(() -> authPrompt.notifyError(player, translateError(player, result.getErrorCode())));
             return;
         }
 
@@ -164,10 +161,7 @@ public class AuthFlowController {
             if (totp != null) {
                 AuthResult totpResult = totp.verifyLogin(player.getUuid(), code);
                 if (!totpResult.isSuccess()) {
-                    runMain(() -> {
-                        authPrompt.notifyError(player, translateError(player, totpResult.getErrorCode()));
-                        beginLogin(player);
-                    });
+                    runMain(() -> authPrompt.notifyError(player, translateError(player, totpResult.getErrorCode())));
                     return;
                 }
             }
@@ -207,10 +201,7 @@ public class AuthFlowController {
         Set<AuthFactor> required = promptConfig.getRequiredFactors();
 
         if (!required.contains(AuthFactor.PASSWORD) && !promptConfig.isFactorEnabled(AuthFactor.PASSWORD)) {
-            runMain(() -> {
-                authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED));
-                beginRegister(player);
-            });
+            runMain(() -> authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED)));
             return;
         }
 
@@ -225,10 +216,7 @@ public class AuthFlowController {
                 ip
         );
         if (!result.isSuccess()) {
-            runMain(() -> {
-                authPrompt.notifyError(player, translateError(player, result.getErrorCode()));
-                beginRegister(player);
-            });
+            runMain(() -> authPrompt.notifyError(player, translateError(player, result.getErrorCode())));
             return;
         }
 
@@ -238,17 +226,11 @@ public class AuthFlowController {
             if (requiredEmail || (email != null && !email.trim().isEmpty())) {
                 AuthResult emailResult = factorRegistry.get(AuthFactor.EMAIL).enroll(player.getUuid(), email);
                 if (!emailResult.isSuccess()) {
-                    runMain(() -> {
-                        authPrompt.notifyError(player, translateError(player, emailResult.getErrorCode()));
-                        beginRegister(player);
-                    });
+                    runMain(() -> authPrompt.notifyError(player, translateError(player, emailResult.getErrorCode())));
                     return;
                 }
             } else if (requiredEmail) {
-                runMain(() -> {
-                    authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED));
-                    beginRegister(player);
-                });
+                runMain(() -> authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED)));
                 return;
             }
         }
@@ -256,10 +238,7 @@ public class AuthFlowController {
         if (promptConfig.isFactorRequired(AuthFactor.TWO_FACTOR) && factorRegistry.has(AuthFactor.TWO_FACTOR)) {
             Map<AuthFactor, String> setup = registerSetupValues.get(player.getUuid());
             if (setup == null || !setup.containsKey(AuthFactor.TWO_FACTOR)) {
-                runMain(() -> {
-                    authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED));
-                    beginRegister(player);
-                });
+                runMain(() -> authPrompt.notifyError(player, translateError(player, AuthErrorCode.FACTOR_REQUIRED)));
                 return;
             }
         }

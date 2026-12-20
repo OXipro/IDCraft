@@ -47,6 +47,7 @@ auth:
   session:
     enabled: true
     ttl: 1440
+    player-opt-out: true
     support:
       crack: true
       premium: true
@@ -79,6 +80,7 @@ account-desk:
   enabled: true
   return-to-previous-server: true
   lock-to-auth-server: false
+  allow-skipped-auth: true
 
 language:
   client-locale: true

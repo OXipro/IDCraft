@@ -33,6 +33,7 @@ public class CommonMainConfigPaths {
 
     public static final String AUTH_SESSION_ENABLED = "auth.session.enabled";
     public static final String AUTH_SESSION_TTL = "auth.session.ttl";
+    public static final String AUTH_SESSION_PLAYER_OPT_OUT = "auth.session.player-opt-out";
     public static final String AUTH_SESSION_SUPPORT_CRACK = "auth.session.support.crack";
     public static final String AUTH_SESSION_SUPPORT_PREMIUM = "auth.session.support.premium";
 
@@ -55,8 +56,4 @@ public class CommonMainConfigPaths {
 
     public static final String LOGGER_LEVEL = "logger.level";
     public static final String LOGGER_SUMMARY = "logger.summary";
-
-    public static final String LANGUAGE_CLIENT_LOCALE = "language.client-locale";
-    public static final String LANGUAGE_IP = "language.ip-language";
-    public static final String LANGUAGE_FALLBACK = "language.fallback";
 }

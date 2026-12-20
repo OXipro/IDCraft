@@ -17,7 +17,10 @@ import com.oxipro.idcraft.api.support.servername.ServerNameSourceType;
 import com.oxipro.idcraft.core.auth.AuthManager;
 import com.oxipro.idcraft.core.auth.AuthManagerConfig;
 import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
+import com.oxipro.idcraft.core.libs.JdbcDriver;
+import com.oxipro.idcraft.core.libs.JdbcDriverLoader;
 import com.oxipro.idcraft.core.logging.StartSummary;
+import net.byteflux.libby.LibraryManager;
 import com.oxipro.idcraft.core.mojang.HttpMojangVerifier;
 import com.oxipro.idcraft.core.password.Argon2PasswordHasher;
 import com.oxipro.idcraft.core.support.servername.ConfigServerNameProvider;
@@ -37,13 +40,16 @@ import org.slf4j.Logger;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 public class IDCraftCore {
 
     private final Logger logger;
     private final IConfigManager configManager;
     private final IConfigFile mainConfig;
+    private final LibraryManager libraries;
 
     private IServerNameProvider serverNameProvider;
     private CSSDB cssdb;
@@ -56,14 +62,18 @@ public class IDCraftCore {
     private IAuthManager authManager;
     private HikariDataSource accountDataSource;
 
-    public IDCraftCore(Logger logger, IConfigManager configManager) {
+    public IDCraftCore(Logger logger, IConfigManager configManager, LibraryManager libraries) {
         this.logger = logger;
         this.configManager = configManager;
         this.mainConfig = configManager.getMain();
+        this.libraries = libraries;
     }
 
     public boolean init() {
         if (!initServerNameProvider()) {
+            return false;
+        }
+        if (!initJdbcDrivers()) {
             return false;
         }
         if (!initCSSDB()) {
@@ -125,6 +135,29 @@ public class IDCraftCore {
         }
 
         return true;
+    }
+
+    private boolean initJdbcDrivers() {
+        Set<JdbcDriver> drivers = EnumSet.noneOf(JdbcDriver.class);
+        try {
+            DBConfig cssdbConfig = DBConfig.fromConfigFile(configManager.getCssdb());
+            drivers.add(JdbcDriver.of(cssdbConfig.getProvider()));
+        } catch (Exception e) {
+            logger.error("Failed to read CSSDB provider", e);
+            return false;
+        }
+
+        JdbcDriver accountDriver = JdbcDriver.fromConfigValue(mainConfig.getString(CommonMainConfigPaths.DATABASE_PROVIDER));
+        if (accountDriver != null) {
+            drivers.add(accountDriver);
+        }
+
+        return JdbcDriverLoader.load(
+                logger,
+                libraries,
+                IDCraftCore.class.getClassLoader(),
+                drivers
+        );
     }
 
     private boolean initCSSDB() {
@@ -217,7 +250,8 @@ public class IDCraftCore {
                 cache,
                 mojangVerifier,
                 passwordHasher,
-                authManagerConfig
+                authManagerConfig,
+                cssdb == null ? null : cssdb.getPlayerSettingCache()
         );
     }
 

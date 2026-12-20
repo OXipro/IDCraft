@@ -102,11 +102,29 @@ public final class AccountDeskController {
                     enrolled.put(handler.kind(), handler.isEnrolled(player.getUuid()));
                 }
             }
+            Boolean sessionsEnabled = null;
+            java.util.function.Consumer<Boolean> onToggleSessions = null;
+            if (config.manageSessions() && authManager.isPlayerSessionOptOutAllowed()) {
+                sessionsEnabled = authManager.areSessionsEnabledFor(player.getUuid());
+                onToggleSessions = enabled -> async.execute(() -> {
+                    authManager.setSessionsEnabledFor(player.getUuid(), enabled);
+                    runMain(() -> {
+                        prompt.notifyInfo(player, messages.message(player, enabled
+                                ? LanguagePaths.DESK_SESSIONS_ENABLED
+                                : LanguagePaths.DESK_SESSIONS_DISABLED));
+                        showHub(player);
+                    });
+                });
+            }
+            Boolean sessions = sessionsEnabled;
+            java.util.function.Consumer<Boolean> toggle = onToggleSessions;
             runMain(() -> prompt.requestAccountHub(
                     player,
                     enrolled,
                     factor -> openFactor(player, factor),
-                    () -> complete(player)
+                    () -> complete(player),
+                    sessions,
+                    toggle
             ));
         });
     }

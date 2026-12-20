@@ -14,9 +14,9 @@ import com.oxipro.idcraft.api.platform.PlatformType;
 import com.oxipro.idcraft.api.session.ICacheProvider;
 import com.oxipro.idcraft.api.support.servername.IServerNameProvider;
 import com.oxipro.idcraft.core.IDCraftCore;
-import com.oxipro.idcraft.core.configuration.LanguageSettingsConfig;
 import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
 import com.oxipro.idcraft.core.logging.StartSummary;
+import com.oxipro.idcraft.minestom.libs.ServerRootLibraryManager;
 import com.oxipro.idcraft.core.utils.message.MessageUtils;
 import com.oxipro.idcraft.api.auth.AuthVisitKind;
 import com.oxipro.idcraft.minestom.auth.AuthFlowController;
@@ -125,7 +125,11 @@ public class IDCraftMinestomServer {
         initConfig();
         this.networkConfig = NetworkConfig.fromConfig(mainConfig);
 
-        this.core = new IDCraftCore(LOGGER, configManager);
+        this.core = new IDCraftCore(
+                LOGGER,
+                configManager,
+                new ServerRootLibraryManager()
+        );
         if (!core.init()) {
             throw new IllegalStateException("IDCraft core failed to initialize");
         }
@@ -191,12 +195,11 @@ public class IDCraftMinestomServer {
             throw new IllegalStateException("Cannot create languages directory: " + languagesDir.getAbsolutePath());
         }
 
-        LanguageSettings langSettings = LanguageSettingsConfig.fromConfig(mainConfig);
         configLang = new ConfigLang(
                 CONFIG_DIR,
                 core.getCssdb().getPlayerSettingCache(),
                 core.getCssdb().getPlayerSettingsRepository(),
-                langSettings
+                LanguageSettings.fromConfig(mainConfig)
         );
         Map<Locale, ILanguage> defaultLangList = new HashMap<>();
         defaultLangList.put(Locale.US, new English(server));
@@ -302,7 +305,25 @@ public class IDCraftMinestomServer {
                 });
                 return;
             }
-            startVisit(player);
+            if (visits.containsKey(player.getUuid()) || messagingProvider == null) {
+                startVisit(player);
+                return;
+            }
+            asyncAuthExecutor.execute(() -> {
+                if (!ensureGrant(player)) {
+                    MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+                        if (player.isOnline()) {
+                            player.kick(connectDeniedMessage(player));
+                        }
+                    });
+                    return;
+                }
+                MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
+                    if (player.isOnline()) {
+                        startVisit(player);
+                    }
+                });
+            });
         });
 
         eventHandler.addListener(PlayerDisconnectEvent.class, event -> {
@@ -318,22 +339,20 @@ public class IDCraftMinestomServer {
         boolean holdDialogs = shouldHoldDialogs(player);
 
         if (event.isFirstConfig() && messagingProvider != null) {
-            ConnectAuthGate.Grant grant = connectAuthGate.awaitGrant(
-                    player.getUuid(), CONNECT_AUTH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            if (grant == null) {
-                LOGGER.warn("No proxy CONNECT_AUTH for {} within {}s", player.getUsername(), CONNECT_AUTH_TIMEOUT_SECONDS);
-                if (player.isOnline()) {
-                    player.kick(connectDeniedMessage(player));
-                }
-                return;
+            ConnectAuthGate.Grant grant = connectAuthGate.tryConsume(player.getUuid());
+            if (grant != null) {
+                visits.put(player.getUuid(), grant);
             }
-            visits.put(player.getUuid(), grant);
         }
         if (!player.isOnline()) {
             return;
         }
 
         if (holdDialogs && !event.isFirstConfig()) {
+            if (!ensureGrant(player)) {
+                player.kick(connectDeniedMessage(player));
+                return;
+            }
             runConfigurationDialogs(event, player);
             return;
         }
@@ -341,14 +360,41 @@ public class IDCraftMinestomServer {
         assignAuthWorld(event);
     }
 
+    private boolean ensureGrant(Player player) {
+        if (visits.containsKey(player.getUuid())) {
+            return true;
+        }
+        if (messagingProvider == null) {
+            return true;
+        }
+        ConnectAuthGate.Grant grant = connectAuthGate.awaitGrant(
+                player.getUuid(), CONNECT_AUTH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        if (grant == null) {
+            LOGGER.warn("No proxy CONNECT_AUTH for {} within {}s", player.getUsername(), CONNECT_AUTH_TIMEOUT_SECONDS);
+            return false;
+        }
+        visits.put(player.getUuid(), grant);
+        return true;
+    }
+
     private void startVisit(Player player) {
         ConnectAuthGate.Grant grant = visits.get(player.getUuid());
         AuthVisitKind kind = grant == null ? AuthVisitKind.LOGIN : grant.kind();
-        if (kind == AuthVisitKind.ACCOUNT_DESK && accountDeskConfig.enabled()) {
-            accountDeskController.start(player);
+        if (kind == AuthVisitKind.ACCOUNT_DESK) {
+            if (accountDeskConfig.enabled()) {
+                accountDeskController.start(player);
+            } else {
+                bounceFromDesk(player);
+            }
             return;
         }
         authFlowController.start(player, kind);
+    }
+
+    private void bounceFromDesk(Player player) {
+        if (messagingProvider != null) {
+            messagingProvider.authenticated(player.getUuid(), serverNameProvider.getCurrentServerName());
+        }
     }
 
     private boolean awaitVisit(Player player) {

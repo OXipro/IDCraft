@@ -17,10 +17,12 @@ import com.velocitypowered.api.event.player.configuration.PlayerEnteredConfigura
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
+import com.velocitypowered.api.scheduler.ScheduledTask;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 public class BungeePluginMessagingProvider implements IMessagingProvider {
 
@@ -30,6 +32,7 @@ public class BungeePluginMessagingProvider implements IMessagingProvider {
             MinecraftChannelIdentifier.from(MessagingChannels.CONNECT);
 
     private final Map<UUID, AuthVisitKind> pendingConnect = new ConcurrentHashMap<>();
+    private final Map<UUID, ScheduledTask> connectRetries = new ConcurrentHashMap<>();
     private final IDCraftVelocityPlugin plugin;
     private IProxyMessagingHandler proxyMessagingHandler;
 
@@ -107,19 +110,62 @@ public class BungeePluginMessagingProvider implements IMessagingProvider {
         }
         AuthVisitKind kind = pendingConnect.get(player.getUniqueId());
         if (kind == null) {
+            stopRetry(player.getUniqueId());
             return;
         }
         try {
             if (connection.sendPluginMessage(CONNECT_CHANNEL, MessagingOpcodes.connect(kind))) {
                 pendingConnect.remove(player.getUniqueId());
+                stopRetry(player.getUniqueId());
+                return;
             }
         } catch (RuntimeException ignored) {
+        }
+        startRetry(player);
+    }
+
+    private void startRetry(Player player) {
+        UUID uuid = player.getUniqueId();
+        if (connectRetries.containsKey(uuid)) {
+            return;
+        }
+        ScheduledTask task = plugin.getProxyServer().getScheduler()
+                .buildTask(plugin, () -> {
+                    if (pendingConnect.get(uuid) == null || !player.isActive()) {
+                        stopRetry(uuid);
+                        return;
+                    }
+                    player.getCurrentServer().ifPresent(connection -> {
+                        AuthVisitKind kind = pendingConnect.get(uuid);
+                        if (kind == null) {
+                            stopRetry(uuid);
+                            return;
+                        }
+                        try {
+                            if (connection.sendPluginMessage(CONNECT_CHANNEL, MessagingOpcodes.connect(kind))) {
+                                pendingConnect.remove(uuid);
+                                stopRetry(uuid);
+                            }
+                        } catch (RuntimeException ignored) {
+                        }
+                    });
+                })
+                .repeat(200, TimeUnit.MILLISECONDS)
+                .schedule();
+        connectRetries.put(uuid, task);
+    }
+
+    private void stopRetry(UUID uuid) {
+        ScheduledTask task = connectRetries.remove(uuid);
+        if (task != null) {
+            task.cancel();
         }
     }
 
     @Subscribe
     public void onDisconnect(DisconnectEvent event) {
         pendingConnect.remove(event.getPlayer().getUniqueId());
+        stopRetry(event.getPlayer().getUniqueId());
     }
 
     @Override

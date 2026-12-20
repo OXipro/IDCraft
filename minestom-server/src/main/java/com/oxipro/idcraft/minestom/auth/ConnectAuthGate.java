@@ -38,6 +38,13 @@ public class ConnectAuthGate {
         }
     }
 
+    public Grant tryConsume(UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+        return consume(uuid);
+    }
+
     public Grant awaitGrant(UUID uuid, long timeout, TimeUnit unit) {
         if (uuid == null) {
             return null;

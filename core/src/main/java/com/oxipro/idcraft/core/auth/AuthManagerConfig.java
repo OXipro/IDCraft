@@ -13,6 +13,7 @@ public class AuthManagerConfig {
     private final AuthMode authMode;
     private final boolean useSessions;
     private final Duration sessionTtl;
+    private final boolean playerSessionOptOut;
     private final boolean sessionSupportCrack;
     private final boolean sessionSupportPremium;
     private final boolean skipAuthFloodgate;
@@ -30,6 +31,7 @@ public class AuthManagerConfig {
         this.authMode = b.authMode;
         this.useSessions = b.useSessions;
         this.sessionTtl = b.sessionTtl;
+        this.playerSessionOptOut = b.playerSessionOptOut;
         this.sessionSupportCrack = b.sessionSupportCrack;
         this.sessionSupportPremium = b.sessionSupportPremium;
         this.skipAuthFloodgate = b.skipAuthFloodgate;
@@ -78,6 +80,7 @@ public class AuthManagerConfig {
                 .authMode(mode)
                 .useSessions(config.getBoolean(CommonMainConfigPaths.AUTH_SESSION_ENABLED))
                 .sessionTtl(Duration.ofMinutes(config.getLong(CommonMainConfigPaths.AUTH_SESSION_TTL)))
+                .playerSessionOptOut(readBool(config, CommonMainConfigPaths.AUTH_SESSION_PLAYER_OPT_OUT, true))
                 .sessionSupportCrack(config.getBoolean(CommonMainConfigPaths.AUTH_SESSION_SUPPORT_CRACK))
                 .sessionSupportPremium(config.getBoolean(CommonMainConfigPaths.AUTH_SESSION_SUPPORT_PREMIUM))
                 .skipAuthFloodgate(config.getBoolean(CommonMainConfigPaths.AUTH_FLOODGATE_SKIP_AUTH))
@@ -95,6 +98,7 @@ public class AuthManagerConfig {
         private AuthMode authMode = AuthMode.MIXED;
         private boolean useSessions = true;
         private Duration sessionTtl = Duration.ofHours(24);
+        private boolean playerSessionOptOut = true;
         private boolean sessionSupportCrack = true;
         private boolean sessionSupportPremium = true;
         private boolean skipAuthFloodgate = true;
@@ -120,6 +124,11 @@ public class AuthManagerConfig {
 
         public Builder sessionTtl(Duration v) {
             this.sessionTtl = v;
+            return this;
+        }
+
+        public Builder playerSessionOptOut(boolean v) {
+            this.playerSessionOptOut = v;
             return this;
         }
 
@@ -213,6 +222,10 @@ public class AuthManagerConfig {
         return sessionTtl;
     }
 
+    public boolean isPlayerSessionOptOut() {
+        return playerSessionOptOut;
+    }
+
     public boolean isSessionSupportCrack() {
         return sessionSupportCrack;
     }
@@ -259,5 +272,13 @@ public class AuthManagerConfig {
 
     public Duration getLoginCooldown() {
         return loginCooldown;
+    }
+
+    private static boolean readBool(IConfigFile config, String path, boolean fallback) {
+        try {
+            return config.getBoolean(path);
+        } catch (Exception e) {
+            return fallback;
+        }
     }
 }

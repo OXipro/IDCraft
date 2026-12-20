@@ -21,6 +21,8 @@ Artifacts:
 - `velocity-plugin/build/libs/idcraft-velocity-plugin.jar` on every Velocity proxy
 - `minestom-server/build/libs/idcraft-minestom-server.jar` as one or more auth servers
 
+JDBC drivers are downloaded at runtime into `<server-root>/libs`. The Minestom jar declares `Launcher-Agent-Class`, so `java -jar idcraft-minestom-server.jar` can add those drivers to the application classpath. If you start the main class with `-cp` instead of `-jar`, add `-javaagent:idcraft-minestom-server.jar`.
+
 ## Modules
 
 | Module | Role |
