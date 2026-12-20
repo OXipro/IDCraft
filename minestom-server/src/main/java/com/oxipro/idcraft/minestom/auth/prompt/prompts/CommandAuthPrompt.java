@@ -32,7 +32,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
 
     private sealed interface Pending permits Pending.Login, Pending.Register, Pending.FactorSetup,
             Pending.Hub, Pending.Password, Pending.FactorEdit {
-        record Login(Consumer<LoginSubmission> onSubmit) implements Pending {}
+        record Login(Consumer<LoginSubmission> onSubmit, boolean needTotp) implements Pending {}
         record Register() implements Pending {}
         record FactorSetup(AuthFactor factor, Consumer<String> onSubmit) implements Pending {}
         record Hub(Consumer<AuthFactor> onOpen, Runnable onDone, Map<AuthFactor, Boolean> factors) implements Pending {}
@@ -339,12 +339,8 @@ public class CommandAuthPrompt implements IAuthPrompt {
 
     @Override
     public void requestLogin(Player player, Consumer<LoginSubmission> onSubmit, boolean needTotp) {
-        pending.put(player.getUuid(), new Pending.Login(onSubmit));
-        if (needTotp) {
-            safeSend(player, messages.message(player, LanguagePaths.LOGIN_COMMAND_HINT_2FA));
-        } else {
-            safeSend(player, messages.message(player, LanguagePaths.LOGIN_COMMAND_HINT));
-        }
+        pending.put(player.getUuid(), new Pending.Login(onSubmit, needTotp));
+        sendLoginHint(player, needTotp);
     }
 
     @Override
@@ -359,10 +355,7 @@ public class CommandAuthPrompt implements IAuthPrompt {
         }
         registerStates.put(player.getUuid(), state);
         pending.put(player.getUuid(), new Pending.Register());
-        safeSend(player, messages.message(player, LanguagePaths.REGISTER_COMMAND_HINT));
-        if (config.isFactorEnabled(AuthFactor.TWO_FACTOR) && factorSetupHandlers.containsKey(AuthFactor.TWO_FACTOR)) {
-            safeSend(player, messages.message(player, LanguagePaths.TWO_FACTOR_COMMAND_HINT));
-        }
+        sendRegisterHint(player);
     }
 
     @Override
@@ -391,6 +384,24 @@ public class CommandAuthPrompt implements IAuthPrompt {
     @Override
     public void notifyError(Player player, Component message) {
         safeSend(player, message);
+        Pending state = pending.get(player.getUuid());
+        if (state instanceof Pending.Login login) {
+            sendLoginHint(player, login.needTotp());
+        } else if (state instanceof Pending.Register) {
+            sendRegisterHint(player);
+        } else if (state instanceof Pending.FactorSetup) {
+            safeSend(player, messages.message(player, LanguagePaths.TWO_FACTOR_COMMAND_SETUP_HINT));
+        } else if (state instanceof Pending.Hub hub) {
+            showHubHints(player, hub.factors());
+        } else if (state instanceof Pending.Password password) {
+            safeSend(player, messages.message(player, password.requireCurrent()
+                    ? LanguagePaths.DESK_COMMAND_PASSWORD_HINT
+                    : LanguagePaths.DESK_COMMAND_CREATE_HINT));
+        } else if (state instanceof Pending.FactorEdit edit) {
+            safeSend(player, messages.message(player, edit.factor() == AuthFactor.EMAIL
+                    ? LanguagePaths.DESK_COMMAND_EMAIL_HINT
+                    : LanguagePaths.DESK_COMMAND_TOTP_HINT));
+        }
     }
 
     @Override
@@ -441,6 +452,22 @@ public class CommandAuthPrompt implements IAuthPrompt {
         UUID uuid = player.getUuid();
         pending.remove(uuid);
         registerStates.remove(uuid);
+    }
+
+    private void sendLoginHint(Player player, boolean needTotp) {
+        safeSend(player, messages.message(player, needTotp
+                ? LanguagePaths.LOGIN_COMMAND_HINT_2FA
+                : LanguagePaths.LOGIN_COMMAND_HINT));
+    }
+
+    private void sendRegisterHint(Player player) {
+        safeSend(player, messages.message(player, LanguagePaths.REGISTER_COMMAND_HINT));
+        RegisterState state = registerStates.get(player.getUuid());
+        if (config.isFactorEnabled(AuthFactor.TWO_FACTOR)
+                && state != null
+                && state.factorSetupHandlers.containsKey(AuthFactor.TWO_FACTOR)) {
+            safeSend(player, messages.message(player, LanguagePaths.TWO_FACTOR_COMMAND_HINT));
+        }
     }
 
     private void showHubHints(Player player, Map<AuthFactor, Boolean> factors) {
