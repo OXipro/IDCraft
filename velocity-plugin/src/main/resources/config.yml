@@ -80,6 +80,7 @@ account-desk:
   enabled: true
   return-to-previous-server: true
   lock-to-auth-server: false
+  allow-skipped-auth: true
 
 language:
   client-locale: true

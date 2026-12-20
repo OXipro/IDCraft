@@ -51,6 +51,8 @@ public class English extends Language {
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <gray>Opening your</gray> <yellow>account desk</yellow><gray>...</gray>");
         addDefault(LanguagePaths.ACCOUNT_DESK_LOCKED,
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Finish or leave</yellow> <gray>the account desk first.</gray>");
+        addDefault(LanguagePaths.ACCOUNT_DESK_SKIPPED_AUTH,
+                "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>Account desk is disabled for skipped-auth players.</red>");
         save(true);
     }
 }

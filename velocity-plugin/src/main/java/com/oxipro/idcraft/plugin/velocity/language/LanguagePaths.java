@@ -25,6 +25,7 @@ public final class LanguagePaths {
     public static final String ACCOUNT_DESK_COOLDOWN = "account-desk.cooldown";
     public static final String ACCOUNT_DESK_TRANSFERRING = "account-desk.transferring";
     public static final String ACCOUNT_DESK_LOCKED = "account-desk.locked";
+    public static final String ACCOUNT_DESK_SKIPPED_AUTH = "account-desk.skipped-auth";
 
     private LanguagePaths() {
     }

@@ -2,6 +2,8 @@ package com.oxipro.idcraft.plugin.velocity.commands;
 
 import com.oxipro.cmu.configlang.api.config.IConfigFile;
 import com.oxipro.idcraft.api.auth.AuthVisitKind;
+import com.oxipro.idcraft.api.auth.PlayerAuthType;
+import com.oxipro.idcraft.core.configuration.paths.CommonMainConfigPaths;
 import com.oxipro.idcraft.core.utils.message.PlaceholderKeys;
 import com.oxipro.idcraft.core.utils.message.Placeholders;
 import com.oxipro.idcraft.plugin.velocity.IDCraftVelocityPlugin;
@@ -41,6 +43,10 @@ public final class AuthCommand implements SimpleCommand {
         PlayerAuthContext authContext = plugin.getPlayerAuthContext();
         if (authContext.needsAuth(player.getUniqueId())) {
             player.sendMessage(plugin.getMessageUtil().message(player, LanguagePaths.ACCOUNT_DESK_MUST_LOGIN));
+            return;
+        }
+        if (!allowSkippedAuth(config) && isSkippedAuthPlayer(player, config, authContext)) {
+            player.sendMessage(plugin.getMessageUtil().message(player, LanguagePaths.ACCOUNT_DESK_SKIPPED_AUTH));
             return;
         }
         if (authContext.isAccountDesk(player.getUniqueId())) {
@@ -84,6 +90,28 @@ public final class AuthCommand implements SimpleCommand {
             permission = "idcraft.command.auth";
         }
         return invocation.source().getPermissionValue(permission) != Tristate.FALSE;
+    }
+
+    private static boolean allowSkippedAuth(IConfigFile config) {
+        try {
+            return config.getBoolean(MainConfigPaths.ACCOUNT_DESK_ALLOW_SKIPPED_AUTH);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private boolean isSkippedAuthPlayer(Player player, IConfigFile config, PlayerAuthContext authContext) {
+        if (plugin.getCore().getAccountRepository().findByUuid(player.getUniqueId()) != null) {
+            return false;
+        }
+        PlayerAuthType type = authContext.getAuthType(player.getUniqueId()).orElse(null);
+        if (type == PlayerAuthType.PREMIUM) {
+            return config.getBoolean(CommonMainConfigPaths.AUTH_PREMIUM_SKIP_AUTH);
+        }
+        if (type == PlayerAuthType.FLOODGATE) {
+            return config.getBoolean(CommonMainConfigPaths.AUTH_FLOODGATE_SKIP_AUTH);
+        }
+        return false;
     }
 
     private boolean tryCooldown(UUID uuid, int seconds) {

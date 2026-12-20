@@ -51,6 +51,8 @@ public class French extends Language {
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <gray>Ouverture de ton</gray> <yellow>bureau compte</yellow><gray>...</gray>");
         addDefault(LanguagePaths.ACCOUNT_DESK_LOCKED,
                 "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <yellow>Termine ou quitte</yellow> <gray>le bureau compte d'abord.</gray>");
+        addDefault(LanguagePaths.ACCOUNT_DESK_SKIPPED_AUTH,
+                "<gradient:#FFE082:#FFB300><bold>IDCraft</bold></gradient> <dark_gray>»</dark_gray> <red>Le bureau compte est desactive pour les joueurs skip-auth.</red>");
         save(true);
     }
 }
