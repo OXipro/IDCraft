@@ -29,7 +29,7 @@ public class ForwardingManager implements IProxyMessagingHandler {
         this.authContext = authContext;
 
         providers.put(ForwardingType.VELOCITY_REPLICATION, new VelocityReplicationForwardingProvider(plugin));
-        providers.put(ForwardingType.OPTIMAL_CHOICE, new OptimalChoiceForwardingProvider(plugin));
+        providers.put(ForwardingType.OPTIMAL_CHOICE, new OptimalChoiceForwardingProvider(plugin, plugin.getOptimalChoiceDirectory()));
     }
 
     @Override

@@ -24,6 +24,7 @@ import com.oxipro.idcraft.plugin.velocity.language.defaultLanguage.English;
 import com.oxipro.idcraft.plugin.velocity.language.defaultLanguage.French;
 import com.oxipro.idcraft.plugin.velocity.listeners.VelocityLoginListeners;
 import com.oxipro.idcraft.plugin.velocity.listeners.VelocityServerListeners;
+import com.oxipro.idcraft.plugin.velocity.support.optimalchoice.OptimalChoiceDirectory;
 import com.oxipro.idcraft.plugin.velocity.messaging.BungeePluginMessagingProvider;
 import com.oxipro.idcraft.plugin.velocity.utils.MessageUtil;
 import com.oxipro.idcraft.redis.RedisConnectionConfig;
@@ -33,7 +34,6 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import org.geysermc.floodgate.api.FloodgateApi;
 import org.slf4j.Logger;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.core.config.Configurator;
@@ -61,11 +61,12 @@ public class IDCraftVelocityPlugin implements IDCraft {
     private ConfigLang configLang;
     private LanguageManager languageManager;
     private IMessagingProvider messagingProvider;
-    private FloodgateApi floodgateApi;
+    private Object floodgateApi;
     private MessageUtil messageUtil;
     private AuthServersManager authServersManager;
     private PlayerAuthContext playerAuthContext;
     private ForwardingManager forwardingManager;
+    private OptimalChoiceDirectory optimalChoiceDirectory;
 
     @Inject
     public IDCraftVelocityPlugin(ProxyServer server, Logger logger, @DataDirectory Path pluginData) {
@@ -128,7 +129,13 @@ public class IDCraftVelocityPlugin implements IDCraft {
                 .isPresent();
 
         if (floodgatePresent) {
-            floodgateApi = FloodgateApi.getInstance();
+            try {
+                Class<?> apiClass = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+                floodgateApi = apiClass.getMethod("getInstance").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                logger.warn("Floodgate is present but its API could not be loaded", e);
+                floodgateApi = null;
+            }
         } else {
             logger.info("Floodgate API is not available");
         }
@@ -165,6 +172,12 @@ public class IDCraftVelocityPlugin implements IDCraft {
                         PlatformType.PROXY
                 );
                 return true;
+            case "shulker":
+                this.messagingProvider = new RedisMessagingProvider(
+                        core.shulkerRedisConfig(),
+                        PlatformType.PROXY
+                );
+                return true;
             default:
                 logger.error("Unknown messaging.provider: {}", provider);
                 return false;
@@ -192,7 +205,10 @@ public class IDCraftVelocityPlugin implements IDCraft {
     }
 
     public void initManagers() {
-        authServersManager = new AuthServersManager(plugin);
+        optimalChoiceDirectory = new OptimalChoiceDirectory(server, logger);
+        optimalChoiceDirectory.resolve();
+
+        authServersManager = new AuthServersManager(plugin, optimalChoiceDirectory);
         authServersManager.init();
 
         playerAuthContext = new PlayerAuthContext();
@@ -281,8 +297,23 @@ public class IDCraftVelocityPlugin implements IDCraft {
         return raw == null || raw.isBlank() ? "N/A" : raw;
     }
 
-    public FloodgateApi getFloodgateApi() {
+    public Object getFloodgateApi() {
         return floodgateApi;
+    }
+
+    public boolean isFloodgatePlayer(java.util.UUID playerId) {
+        if (floodgateApi == null || playerId == null) {
+            return false;
+        }
+        try {
+            Object result = floodgateApi.getClass()
+                    .getMethod("isFloodgatePlayer", java.util.UUID.class)
+                    .invoke(floodgateApi, playerId);
+            return Boolean.TRUE.equals(result);
+        } catch (ReflectiveOperationException e) {
+            logger.warn("Floodgate player lookup failed", e);
+            return false;
+        }
     }
 
     public ProxyServer getProxyServer() {
@@ -307,6 +338,14 @@ public class IDCraftVelocityPlugin implements IDCraft {
 
     public ForwardingManager getForwardingManager() {
         return forwardingManager;
+    }
+
+    public AuthServersManager getAuthServersManager() {
+        return authServersManager;
+    }
+
+    public OptimalChoiceDirectory getOptimalChoiceDirectory() {
+        return optimalChoiceDirectory;
     }
 
     public LanguageManager getLanguageManager() {

@@ -9,6 +9,14 @@
     {
       "id": "floodgate",
       "optional": true
+    },
+    {
+      "id": "optimal-choice",
+      "optional": true
+    },
+    {
+      "id": "shulker-proxy-agent",
+      "optional": true
     }
   ]
 }

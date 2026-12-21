@@ -1,13 +1,13 @@
 package com.oxipro.idcraft.plugin.velocity.authservers;
 
 import com.oxipro.idcraft.plugin.velocity.IDCraftVelocityPlugin;
-import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.LeastPlayersLoadBalancer;
 import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.ILoadBalancer;
+import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.LeastPlayersLoadBalancer;
 import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.NoneLoadBalancer;
 import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.OptimalChoiceLoadBalancer;
 import com.oxipro.idcraft.plugin.velocity.authservers.loadbalancer.RoundRobinLoadBalancer;
 import com.oxipro.idcraft.plugin.velocity.configuration.paths.MainConfigPaths;
-import com.oxipro.idcraft.support.shulker.velocity.ShulkerVelocityAuthServersProvider;
+import com.oxipro.idcraft.plugin.velocity.support.optimalchoice.OptimalChoiceDirectory;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 
 import java.util.Collections;
@@ -17,14 +17,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class AuthServersManager {
 
     private final IDCraftVelocityPlugin plugin;
+    private final OptimalChoiceDirectory directory;
     private final List<RegisteredServer> authServers = new CopyOnWriteArrayList<>();
 
     private final LoadBalancerType loadBalancerType;
     private final ILoadBalancer loadBalancer;
     private final AuthServersProviders mode;
 
-    public AuthServersManager(IDCraftVelocityPlugin plugin) {
+    public AuthServersManager(IDCraftVelocityPlugin plugin, OptimalChoiceDirectory directory) {
         this.plugin = plugin;
+        this.directory = directory;
 
         this.loadBalancerType = LoadBalancerType.fromString(
                 plugin.getConfigManager().getMain().getString(MainConfigPaths.AUTH_SERVERS_LB));
@@ -38,7 +40,7 @@ public class AuthServersManager {
         authServers.clear();
 
         switch (mode) {
-            case SHULKER -> initShulker();
+            case OPTIMAL_CHOICE, SHULKER -> authServers.addAll(directory.serversByTag(authTag()));
             case CONFIG -> initConfig();
         }
     }
@@ -52,15 +54,10 @@ public class AuthServersManager {
         }
     }
 
-    private void initShulker() {
-        String tag = plugin.getConfigManager().getMain().getString(MainConfigPaths.AUTH_SERVERS_SHULKER_TAG);
-
-        for (String serverName : new ShulkerVelocityAuthServersProvider(tag).get()) {
-            plugin.getProxyServer().getServer(serverName).ifPresent(authServers::add);
-        }
-    }
-
     public RegisteredServer pickServer() {
+        if (mode != AuthServersProviders.CONFIG) {
+            init();
+        }
         List<RegisteredServer> snapshot = List.copyOf(authServers);
 
         if (snapshot.isEmpty()) {
@@ -73,6 +70,9 @@ public class AuthServersManager {
     }
 
     public List<RegisteredServer> getAuthServers() {
+        if (mode != AuthServersProviders.CONFIG) {
+            init();
+        }
         return Collections.unmodifiableList(authServers);
     }
 
@@ -96,7 +96,7 @@ public class AuthServersManager {
         if (name == null) {
             return false;
         }
-        for (RegisteredServer server : authServers) {
+        for (RegisteredServer server : getAuthServers()) {
             if (server.getServerInfo().getName().equalsIgnoreCase(name)) {
                 return true;
             }
@@ -104,12 +104,20 @@ public class AuthServersManager {
         return false;
     }
 
+    public String authTag() {
+        String tag = plugin.getConfigManager().getMain().getString(MainConfigPaths.AUTH_SERVERS_TAG);
+        if (tag == null || tag.isBlank()) {
+            tag = plugin.getConfigManager().getMain().getString(MainConfigPaths.AUTH_SERVERS_SHULKER_TAG);
+        }
+        return tag;
+    }
+
     private ILoadBalancer createLoadBalancer(LoadBalancerType type) {
         return switch (type) {
             case NONE -> new NoneLoadBalancer();
             case ROUND_ROBIN -> new RoundRobinLoadBalancer();
             case LEAST_PLAYERS -> new LeastPlayersLoadBalancer();
-            case OPTIMAL_CHOICE -> new OptimalChoiceLoadBalancer();
+            case OPTIMAL_CHOICE -> new OptimalChoiceLoadBalancer(directory, authTag());
         };
     }
 }

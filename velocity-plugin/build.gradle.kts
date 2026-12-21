@@ -16,7 +16,6 @@ dependencies {
     implementation(project(":db-postgres"))
     implementation(project(":db-mysql"))
     implementation(project(":redis-provider"))
-    implementation(project(":velocity-shulker-impl"))
     implementation(libs.configlang.standalone)
     implementation(libs.configlang.velocity)
     implementation(libs.cssdb) {
@@ -28,6 +27,7 @@ dependencies {
     implementation(libs.libby.velocity)
     compileOnly(libs.velocity)
     compileOnly(libs.floodgate)
+    compileOnly("com.oxipro.optimalchoice:oc-api:1.0")
     compileOnly(libs.slf4j.api)
     compileOnly(libs.log4j.core)
 }

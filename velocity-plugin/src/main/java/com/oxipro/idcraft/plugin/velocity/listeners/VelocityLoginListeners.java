@@ -49,10 +49,8 @@ public class VelocityLoginListeners {
         UUID connectionUuid = event.getUniqueId();
 
         boolean isFloodgate = false;
-        if (plugin.getFloodgateApi() != null) {
-            if (connectionUuid != null) {
-                isFloodgate = plugin.getFloodgateApi().isFloodgatePlayer(connectionUuid);
-            }
+        if (connectionUuid != null) {
+            isFloodgate = plugin.isFloodgatePlayer(connectionUuid);
         }
 
         final boolean floodgate = isFloodgate;

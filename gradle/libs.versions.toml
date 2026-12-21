@@ -41,8 +41,8 @@ slf4j = "2.0.13"
 log4j = "2.23.1"
 
 # Shulker Agents
-shulker-agent-velocity-api = "0.13.1-SNAPSHOT"
-shulker-server-agent = "0.13.1-SNAPSHOT"
+shulker-agent-velocity-api = "0.13.0-SNAPSHOT"
+shulker-server-agent = "0.13.0-SNAPSHOT"
 
 # Geyser / Floodgate
 floodgate = "2.2.5-SNAPSHOT"

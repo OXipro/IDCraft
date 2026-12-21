@@ -5,6 +5,7 @@ public class MainConfigPaths {
     // Auth servers (backend routing)
     public static final String AUTH_SERVERS_LB = "auth-servers.lb";
     public static final String AUTH_SERVERS_PROVIDER = "auth-servers.provider";
+    public static final String AUTH_SERVERS_TAG = "auth-servers.tag";
     public static final String AUTH_SERVERS_SHULKER_TAG = "auth-servers.shulker-tag";
     public static final String AUTH_SERVERS_CONFIG = "auth-servers.config";
     public static final String AUTH_SERVERS_DISABLE_TAB_COMPLETION_ENABLED = "auth-servers.disable-tab-completion.enabled";
