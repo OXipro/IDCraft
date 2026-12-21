@@ -188,13 +188,31 @@ public class IDCraftCore {
                 String password = mainConfig.getString(CommonMainConfigPaths.CACHE_REDIS_PASSWORD);
                 this.cache = new RedisCacheProvider(new RedisConnectionConfig(host, port, user, password));
                 return true;
-//            case "shulker":
-//                this.cache = ShulkerRedisSessionCacheFactory.create();
-//                return true;
+            case "shulker":
+                this.cache = new RedisCacheProvider(shulkerRedis());
+                return true;
             default:
                 logger.error("Unknown cache.provider: " + provider);
                 return false;
         }
+    }
+
+    private RedisConnectionConfig shulkerRedis() {
+        String host = System.getenv("SHULKER_REDIS_HOST");
+        String port = System.getenv("SHULKER_REDIS_PORT");
+        if (host == null || host.isBlank() || port == null || port.isBlank()) {
+            throw new IllegalStateException("SHULKER_REDIS_HOST and SHULKER_REDIS_PORT are required for cache.provider=shulker");
+        }
+        return new RedisConnectionConfig(
+                host,
+                Integer.parseInt(port),
+                System.getenv("SHULKER_REDIS_USERNAME"),
+                System.getenv("SHULKER_REDIS_PASSWORD")
+        );
+    }
+
+    public RedisConnectionConfig shulkerRedisConfig() {
+        return shulkerRedis();
     }
 
     private boolean initAccountRepository() {
