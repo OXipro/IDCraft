@@ -5,7 +5,6 @@ import com.oxipro.cmu.configlang.api.language.LanguageSettings;
 import com.oxipro.cmu.configlang.minestom.ConfigLang;
 import com.oxipro.cmu.configlang.minestom.language.LanguageManager;
 import com.oxipro.cmu.configlang.standalone.config.ConfigFile;
-import com.oxipro.cssdb.CSSDB;
 import com.oxipro.idcraft.api.account.IAccountFactorRepository;
 import com.oxipro.idcraft.api.account.IAccountRepository;
 import com.oxipro.idcraft.api.auth.IAuthManager;
@@ -183,6 +182,12 @@ public class IDCraftMinestomServer {
                         PlatformType.AUTH_SERVER
                 );
                 return true;
+            case "shulker":
+                this.messagingProvider = new RedisMessagingProvider(
+                        core.shulkerRedisConfig(),
+                        PlatformType.AUTH_SERVER
+                );
+                return true;
             default:
                 LOGGER.error("Unknown messaging.provider: {}", provider);
                 return false;
@@ -222,8 +227,7 @@ public class IDCraftMinestomServer {
             LOGGER.info("Network mode SHULKER: agent owns MinecraftServer.init, bind and proxy");
             shulkerMinestom = new ShulkerMinestomImpl();
             shulkerMinestom.initServer();
-            // Agent already called MinecraftServer.init(); keep a handle for getters
-            this.minecraftServer = new MinecraftServer();
+            this.minecraftServer = shulkerMinestom.getMinecraftServer();
             return;
         }
         this.minecraftServer = StandaloneNetworkBootstrap.init(networkConfig, LOGGER);
@@ -522,6 +526,9 @@ public class IDCraftMinestomServer {
     }
 
     private void shutdown() {
+        if (shulkerMinestom != null) {
+            shulkerMinestom.shutdown();
+        }
         if (messagingProvider != null) {
             messagingProvider.disconnect();
         }
