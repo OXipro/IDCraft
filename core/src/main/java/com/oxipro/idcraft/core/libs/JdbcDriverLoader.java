@@ -22,7 +22,7 @@ public final class JdbcDriverLoader {
             return false;
         }
 
-        libraries.addMavenCentral();
+        LibbyRepositories.register(libraries, logger);
 
         for (JdbcDriver driver : drivers) {
             try {
